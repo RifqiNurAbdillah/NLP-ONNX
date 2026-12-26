@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dasbor Sentimen Tweet · Klasifikasi NLP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side">
+    <div class="side-brand">
+      <div class="mark">ST</div>
+      <div><strong>Sentimen Tweet</strong><span>NLP Report</span></div>
+    </div>
+
+    <div class="side-label">Halaman laporan</div>
+    <nav class="side-nav" aria-label="Halaman laporan">
+      <button type="button" data-page="ringkasan" aria-current="page"><span class="n">01</span>Ringkasan</button>
+      <button type="button" data-page="prediksi"><span class="n">02</span>Prediksi</button>
+      <button type="button" data-page="dataset"><span class="n">03</span>Analisis Dataset</button>
+      <button type="button" data-page="performa"><span class="n">04</span>Performa Model</button>
+      <button type="button" data-page="wawasan"><span class="n">05</span>Wawasan</button>
+    </nav>
+    <div class="side-foot" id="status-backend" style="margin-top:auto;font-size:11px;color:var(--side-muted)">Memeriksa server…</div>
+
+    <div class="side-filters">
+      <div class="side-label">Filter</div>
+      <div class="filter-group">
+        <label for="f-model">Model</label>
+        <select id="f-model"><option>IndoBERT p1 · aktif</option><option disabled>NusaBERT · belum tersedia</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="f-split">Pemilahan</label>
+        <select id="f-split"><option>Uji · 10%</option><option>Latih · 80%</option><option>Validasi · 10%</option></select>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      Versi <b>indobert-p1 v1.0</b><br>
+      Data <b>9.910 tweet</b><br>
+      Evaluasi <b>17 Des 2026</b>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Dasbor analitik / <b id="crumb">Ringkasan</b></div>
+      <div class="topbar-right">
+        <span class="stamp"><span class="dot"></span>Hasil pelatihan · 17 Des 2026</span>
+        <button class="icon-btn" type="button" title="Segarkan data" aria-label="Segarkan data">↻</button>
+      </div>
+    </header>
+
+    <div class="filters" aria-label="Slicer laporan">
+      <div class="slicer"><span>Kelas sentimen</span><button type="button">Semua kelas <span class="caret">▾</span></button></div>
+      <div class="slicer"><span>Model</span><button type="button">IndoBERT p1 <span class="caret">▾</span></button></div>
+      <div class="slicer"><span>Sumber data</span><button type="button">Tweet Indonesia <span class="caret">▾</span></button></div>
+      <button class="filter-reset" type="button">Reset filter</button>
+    </div>
+
+    <div class="canvas">
+
+      <!-- ============ 01 RINGKASAN ============ -->
+      <section class="page is-active" id="page-ringkasan" aria-labelledby="t-ringkasan">
+        <div class="page-head">
+          <div>
+            <h1 id="t-ringkasan">Ringkasan eksekutif</h1>
+            <p>Kinerja klasifikasi sentimen tweet pada data uji · 991 teks · 3 kelas</p>
+          </div>
+          <div class="page-meta">Halaman 1 dari 5</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Akurasi uji</div>
+            <div class="kpi-value" id="kpi-acc">85,1<small>%</small></div>
+            <div class="kpi-foot"><span class="delta up">▲ 4,9 pp vs NusaBERT</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">F1-macro</div>
+            <div class="kpi-value" id="kpi-f1">0,849</div>
+            <div class="kpi-foot"><span class="delta up">▲ 0,050 vs NusaBERT</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Presisi-macro</div>
+            <div class="kpi-value" id="kpi-pre">0,849</div>
+            <div class="kpi-foot"><span class="delta up">▲ 0,049 vs NusaBERT</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Recall-macro</div>
+            <div class="kpi-value" id="kpi-rec">0,850</div>
+            <div class="kpi-foot"><span class="delta up">▲ 0,048 vs NusaBERT</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Data uji</div>
+            <div class="kpi-value">991</div>
+            <div class="kpi-foot"><span class="delta flat">10% dari 9.910 tweet</span></div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="card span-8">
+            <div class="card-head">
+              <div><h2 class="card-title">F1 per kelas · IndoBERT vs NusaBERT</h2><p class="card-sub">Data uji · 991 tweet</p></div>
+              <button class="kebab" type="button" aria-label="Opsi grafik">···</button>
+            </div>
+            <div id="trend-chart"></div>
+          </article>
+
+          <article class="card span-4">
+            <div class="card-head">
+              <div><h2 class="card-title">Komposisi sentimen</h2><p class="card-sub">9.910 tweet bersih</p></div>
+              <button class="kebab" type="button" aria-label="Opsi grafik">···</button>
+            </div>
+            <div id="donut-chart"></div>
+          </article>
+
+          <article class="card span-5">
+            <div class="card-head">
+              <div><h2 class="card-title">F1 per kelas</h2><p class="card-sub">IndoBERT p1 · data uji</p></div>
+              <button class="kebab" type="button" aria-label="Opsi grafik">···</button>
+            </div>
+            <div class="hbars" id="f1-bars"></div>
+          </article>
+
+          <article class="card span-4">
+            <div class="card-head">
+              <div><h2 class="card-title">Perbandingan model</h2><p class="card-sub">IndoBERT p1 vs NusaBERT</p></div>
+              <button class="kebab" type="button" aria-label="Opsi daftar">···</button>
+            </div>
+            <div id="mix-list"></div>
+          </article>
+
+          <article class="card span-3">
+            <div class="card-head">
+              <div><h2 class="card-title">Dukungan data uji</h2><p class="card-sub">Jumlah per kelas</p></div>
+              <button class="kebab" type="button" aria-label="Opsi daftar">···</button>
+            </div>
+            <div id="mini-feats"></div>
+          </article>
+
+          <article class="card span-12">
+            <div class="card-head">
+              <div><h2 class="card-title">Kinerja per kelas</h2><p class="card-sub">Presisi, recall, F1, dan dukungan data uji · IndoBERT p1</p></div>
+              <button class="kebab" type="button" aria-label="Opsi tabel">···</button>
+            </div>
+            <div class="tbl-wrap">
+              <table class="data" id="summary-table">
+                <thead><tr><th>Kelas</th><th class="num">Presisi</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Dukungan</th><th>Status</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 02 PREDIKSI ============ -->
+      <section class="page" id="page-prediksi" aria-labelledby="t-prediksi">
+        <div class="page-head">
+          <div>
+            <h1 id="t-prediksi">Prediksi teks</h1>
+            <p>Uji satu tweet · terhubung ke backend FastAPI</p>
+          </div>
+          <div class="page-meta">Halaman 2 dari 5</div>
+        </div>
+
+        <div class="pred-grid">
+          <article class="card span-5">
+            <div class="card-head"><h2 class="card-title">Input</h2></div>
+            <div class="field">
+              <label for="news-text">Teks tweet</label>
+              <textarea id="news-text" placeholder="Tempel satu tweet atau komentar di sini…"></textarea>
+              <div class="hint">Bahasa Indonesia · teks dibersihkan otomatis sebelum diklasifikasi.</div>
+            </div>
+            <div class="field">
+              <label for="model-select">Model</label>
+              <select id="model-select">
+                <option value="indobert">IndoBERT p1 · aktif</option>
+                <option value="nusabert">NusaBERT · pembanding</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Muat contoh</label>
+              <div class="chips" id="examples">
+                <button class="chip" type="button" data-ex="positif">Positif</button>
+                <button class="chip" type="button" data-ex="negatif">Negatif</button>
+                <button class="chip" type="button" data-ex="netral">Netral</button>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="classify-btn" type="button">Klasifikasi teks</button>
+              <button class="btn secondary" id="clear-btn" type="button">Bersihkan</button>
+            </div>
+          </article>
+
+          <article class="card span-7" aria-live="polite">
+            <div class="card-head"><h2 class="card-title">Hasil prediksi</h2><span class="page-meta" id="result-model">IndoBERT</span></div>
+            <div id="result">
+              <div class="empty">
+                <strong>Belum ada teks</strong>
+                <span>Hasil kelas sentimen, sebaran skor per kelas, dan kata yang paling berpengaruh akan muncul di sini.</span>
+              </div>
+            </div>
+            <p class="fine">Prediksi dikirim ke backend FastAPI. Bila bobot model belum tersedia di server, backend memakai heuristik kata kunci dan menandainya "Demo UI".</p>
+          </article>
+
+          <article class="card span-12">
+            <div class="card-head"><h2 class="card-title">Riwayat prediksi</h2><p class="card-sub">Sesi ini</p></div>
+            <div class="tbl-wrap">
+              <table class="data" id="history-table">
+                <thead><tr><th>Waktu</th><th>Teks</th><th>Kelas</th><th class="num">Keyakinan</th></tr></thead>
+                <tbody><tr><td colspan="4" style="color:var(--muted-2)">Belum ada prediksi dijalankan.</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 03 DATASET ============ -->
+      <section class="page" id="page-dataset" aria-labelledby="t-dataset">
+        <div class="page-head">
+          <div>
+            <h1 id="t-dataset">Analisis dataset</h1>
+            <p>Sebaran sentimen dan panjang teks · tweet berbahasa Indonesia</p>
+          </div>
+          <div class="page-meta">Halaman 3 dari 5</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Total baris</div><div class="kpi-value">10.038</div><div class="kpi-foot"><span class="delta flat">9.910 setelah bersih</span></div></div>
+          <div class="kpi"><div class="kpi-label">Kelas sentimen</div><div class="kpi-value">3</div><div class="kpi-foot"><span class="delta flat">negatif · netral · positif</span></div></div>
+          <div class="kpi"><div class="kpi-label">Rata-rata kata</div><div class="kpi-value">25</div><div class="kpi-foot"><span class="delta flat">median 22</span></div></div>
+          <div class="kpi"><div class="kpi-label">Duplikat dibuang</div><div class="kpi-value">126</div><div class="kpi-foot"><span class="delta down">1,3%</span></div></div>
+          <div class="kpi"><div class="kpi-label">Kelas minoritas</div><div class="kpi-value">3.128</div><div class="kpi-foot"><span class="delta flat">Negatif</span></div></div>
+        </div>
+
+        <div class="grid">
+          <article class="card span-6">
+            <div class="card-head"><div><h2 class="card-title">Distribusi sentimen</h2><p class="card-sub">Jumlah tweet per kelas</p></div></div>
+            <div class="hbars" id="dist-bars"></div>
+            <p class="card-note">Dataset hampir seimbang · selisih terbesar antar kelas 422 tweet.</p>
+          </article>
+
+          <article class="card span-6">
+            <div class="card-head"><div><h2 class="card-title">Panjang teks</h2><p class="card-sub">Jumlah kata per tweet setelah pembersihan</p></div></div>
+            <div class="hbars">
+              <div class="hrow"><span class="name">1–5</span><div class="htrack"><div class="hfill" style="width:11%"></div></div><span class="hval">367</span></div>
+              <div class="hrow"><span class="name">6–10</span><div class="htrack"><div class="hfill" style="width:33%"></div></div><span class="hval">1.073</span></div>
+              <div class="hrow"><span class="name">11–15</span><div class="htrack"><div class="hfill" style="width:52%"></div></div><span class="hval">1.706</span></div>
+              <div class="hrow"><span class="name">16–20</span><div class="htrack"><div class="hfill" style="width:41%"></div></div><span class="hval">1.348</span></div>
+              <div class="hrow"><span class="name">21–30</span><div class="htrack"><div class="hfill" style="width:65%"></div></div><span class="hval">2.105</span></div>
+              <div class="hrow"><span class="name">&gt; 30</span><div class="htrack"><div class="hfill" style="width:100%"></div></div><span class="hval">3.260</span></div>
+            </div>
+            <p class="card-note">Mayoritas tweet pendek (90% ≤ 40 kata) · pemotongan 128 token jarang membuang isi.</p>
+          </article>
+
+          <article class="card span-4">
+            <div class="card-head"><div><h2 class="card-title">Kualitas data</h2><p class="card-sub">Pemeriksaan otomatis</p></div></div>
+            <dl class="def">
+              <div class="def"><dt>Kosong</dt><dd>2 baris</dd></div>
+              <div class="def"><dt>Duplikat</dt><dd>126 dibuang</dd></div>
+              <div class="def"><dt>Label unik</dt><dd>3 kelas valid</dd></div>
+              <div class="def"><dt>Kosong setelah cleaning</dt><dd>51 tweet</dd></div>
+              <div class="def"><dt>Kosakata unik</dt><dd>30.040 kata</dd></div>
+            </dl>
+          </article>
+
+          <article class="card span-8">
+            <div class="card-head"><div><h2 class="card-title">Contoh baris</h2><p class="card-sub">3 dari 9.910</p></div></div>
+            <div class="tbl-wrap">
+              <table class="data">
+                <thead><tr><th>Tweet</th><th>Kelas</th><th class="num">Kata</th></tr></thead>
+                <tbody>
+                  <tr><td>Aelah pantes komen2 si pro pada "yaelah baru 100 hari, sabar" "dipikir presiden kayak ketua kelas" "mahasew4" 🙂</td><td><span class="tag teal">Positif</span></td><td class="num">19</td></tr>
+                  <tr><td>@hexagrap_id Melalui Undang-undang ini, pemerintah berupaya mengurangi birokrasi yang memperlambat pertumbuhan ekonomi</td><td><span class="tag red">Negatif</span></td><td class="num">14</td></tr>
+                  <tr><td>Ketua KPK pilihan Mulyono pasti akan menyerang kebijakan Prabowo. Prabowo lemah.</td><td><span class="tag amber">Netral</span></td><td class="num">11</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 04 PERFORMA ============ -->
+      <section class="page" id="page-performa" aria-labelledby="t-performa">
+        <div class="page-head">
+          <div>
+            <h1 id="t-performa">Performa model</h1>
+            <p>Evaluasi pada 991 tweet uji (10%) · tidak dipakai saat pelatihan</p>
+          </div>
+          <div class="page-meta">Halaman 4 dari 5</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Akurasi</div><div class="kpi-value" id="p-acc">85,1<small>%</small></div><div class="kpi-foot"><span class="delta flat" id="p-acc-sub">843 / 991 benar</span></div></div>
+          <div class="kpi"><div class="kpi-label">F1-macro</div><div class="kpi-value" id="p-f1">0,849</div><div class="kpi-foot"><span class="delta flat">rata-rata 3 kelas</span></div></div>
+          <div class="kpi"><div class="kpi-label">Presisi-macro</div><div class="kpi-value" id="p-pre">0,849</div><div class="kpi-foot"><span class="delta flat">weighted 0,850</span></div></div>
+          <div class="kpi"><div class="kpi-label">Recall-macro</div><div class="kpi-value" id="p-rec">0,850</div><div class="kpi-foot"><span class="delta flat">weighted 0,851</span></div></div>
+          <div class="kpi"><div class="kpi-label">Panjang input</div><div class="kpi-value">128<small>token</small></div><div class="kpi-foot"><span class="delta flat">maks per teks</span></div></div>
+        </div>
+
+        <div class="grid">
+          <article class="card span-6">
+            <div class="card-head"><div><h2 class="card-title">Perbandingan model</h2><p class="card-sub">Data uji · 991 tweet</p></div></div>
+            <div class="tbl-wrap">
+              <table class="data">
+                <thead><tr><th>Model</th><th class="num">Akurasi</th><th class="num">F1-macro</th><th class="num">F1-weighted</th></tr></thead>
+                <tbody>
+                  <tr><td class="strong">IndoBERT p1</td><td class="num">0,8507</td><td class="num">0,8494</td><td class="num">0,8504</td></tr>
+                  <tr><td>NusaBERT</td><td class="num">0,8022</td><td class="num">0,7995</td><td class="num">0,8011</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="card-note">IndoBERT p1 unggul di semua metrik · McNemar p = 0,0001 (signifikan).</p>
+          </article>
+
+          <article class="card span-6">
+            <div class="card-head"><div><h2 class="card-title">Classification report</h2><p class="card-sub">IndoBERT p1 · per kelas</p></div></div>
+            <div class="tbl-wrap">
+              <table class="data" id="report-table">
+                <thead><tr><th>Kelas</th><th class="num">Presisi</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Dukungan</th></tr></thead>
+                <tbody></tbody>
+                <tfoot></tfoot>
+              </table>
+            </div>
+          </article>
+
+          <article class="card span-6">
+            <div class="card-head"><div><h2 class="card-title">Kurva validasi IndoBERT</h2><p class="card-sub">Per epoch · 991 data validasi</p></div></div>
+            <div class="tbl-wrap">
+              <table class="data">
+                <thead><tr><th>Epoch</th><th class="num">Val loss</th><th class="num">Val akurasi</th><th class="num">Val F1-macro</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td class="num">0,5915</td><td class="num">0,7639</td><td class="num">0,7496</td></tr>
+                  <tr><td>2</td><td class="num">0,5612</td><td class="num">0,7841</td><td class="num">0,7794</td></tr>
+                  <tr><td>3</td><td class="num">0,5906</td><td class="num">0,8174</td><td class="num">0,8156</td></tr>
+                  <tr><td class="strong">4 · terbaik</td><td class="num">0,7961</td><td class="num">0,8234</td><td class="num">0,8223</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="card-note">Model terbaik dipilih berdasarkan F1-macro validasi (epoch 4).</p>
+          </article>
+
+          <article class="card span-6">
+            <div class="card-head"><div><h2 class="card-title">Uji McNemar</h2><p class="card-sub">IndoBERT p1 vs NusaBERT · 991 tweet uji</p></div></div>
+            <div class="cm-wrap"><div class="cm cm-2" id="cm" role="img" aria-label="Tabel kontingensi McNemar"></div></div>
+            <div class="cm-legend"><span>benar</span><span class="cm-scale"></span><span>salah</span></div>
+            <p class="card-note">p = 0,0001 &lt; 0,05 · perbedaan performa signifikan secara statistik.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 05 WAWASAN ============ -->
+      <section class="page" id="page-wawasan" aria-labelledby="t-wawasan">
+        <div class="page-head">
+          <div>
+            <h1 id="t-wawasan">Wawasan &amp; tindak lanjut</h1>
+            <p>Kelas yang paling sulit, batasan, dan prioritas perbaikan</p>
+          </div>
+          <div class="page-meta">Halaman 5 dari 5</div>
+        </div>
+
+        <div class="grid" style="margin-top:0">
+          <article class="card span-12">
+            <div class="card-head"><div><h2 class="card-title">Selisih F1 per kelas</h2><p class="card-sub">IndoBERT p1 dikurangi NusaBERT · data uji</p></div></div>
+            <div class="tbl-wrap">
+              <table class="data">
+                <thead><tr><th>Kelas</th><th class="num">IndoBERT p1</th><th class="num">NusaBERT</th><th class="num">Selisih</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="tag red">Negatif</span></td><td class="num">0,8662</td><td class="num">0,8129</td><td class="num">+0,0533</td><td><span class="tag teal">Lebih baik</span></td></tr>
+                  <tr><td><span class="tag amber">Netral</span></td><td class="num">0,7981</td><td class="num">0,7334</td><td class="num">+0,0647</td><td><span class="tag teal">Lebih baik</span></td></tr>
+                  <tr><td><span class="tag teal">Positif</span></td><td class="num">0,8839</td><td class="num">0,8523</td><td class="num">+0,0316</td><td><span class="tag teal">Lebih baik</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card span-6">
+            <div class="card-head"><div><h2 class="card-title">Batasan</h2><p class="card-sub">Sebelum dipakai lebih luas</p></div></div>
+            <ul class="list">
+              <li>Kelas <b>Netral</b> paling lemah (F1 0,798) · recall hanya 0,790, banyak tweet netral ditarik ke kelas lain.</li>
+              <li>Data berupa tweet dengan bahasa gaul, singkatan, dan sarkasme · register berita formal belum teruji.</li>
+              <li>Input dipotong pada 128 token · tweet sangat panjang (&gt; 128 token) kehilangan konteks.</li>
+              <li>Satu dataset saja · belum ada uji lintas domain atau sumber.</li>
+            </ul>
+          </article>
+
+          <article class="card span-6">
+            <div class="card-head"><div><h2 class="card-title">Langkah berikutnya</h2><p class="card-sub">Urutan prioritas</p></div></div>
+            <ul class="list">
+              <li>Perkaya data kelas Netral dan tinjau ulang anotasi yang ambigu.</li>
+              <li>Uji pada data baru dari periode berbeda untuk melihat penurunan performa.</li>
+              <li>Tambahkan penjelasan lokal (LIME/SHAP) di halaman prediksi.</li>
+              <li>Bandingkan dengan model yang lebih ringan bila dipakai untuk inferensi massal.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="report-foot">
+      <span>Dasbor analitik sentimen · hasil pelatihan IndoBERT p1 &amp; NusaBERT</span>
+      <span>Data uji 991 tweet · indobert-p1 v1.0</span>
+    </footer>
+  </div>
+</div>
+
+
+  <script src="app.js" defer></script>
+</body>
+</html>

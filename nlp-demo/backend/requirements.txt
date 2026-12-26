@@ -1,0 +1,11 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2
+# Mode ONNX (disarankan untuk deploy):
+onnxruntime>=1.16
+tokenizers>=0.14
+numpy>=1.24
+# Opsional (hanya fallback ke safetensors / mode hf):
+# transformers>=4.40
+# torch
+# safetensors
