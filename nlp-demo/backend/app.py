@@ -246,11 +246,19 @@ class PredictIn(BaseModel):
 
 @app.get("/health")
 def health() -> Dict[str, Any]:
+    # Model dimuat lazy saat prediksi pertama; sebelum itu mode masih
+    # "demo" walau berkas .onnx tersedia. Laporkan "onnx" bila berkasnya
+    # ada dan belum ada error muat, supaya status UI tidak menyesatkan.
+    mode = registry.mode
+    if mode == "demo" and not registry.load_error and any(
+        registry._onnx_files(k) for k in registry.dirs
+    ):
+        mode = "onnx"
     return {
         "status": "ok",
         "models": registry.available(),
         "loaded": registry.current,
-        "mode": registry.mode,
+        "mode": mode,
         "labels": registry.labels,
         "load_error": registry.load_error,
     }
