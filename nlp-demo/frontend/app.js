@@ -231,7 +231,8 @@
     const shownModel = data.model === "nusabert" ? "NusaBERT" : "IndoBERT";
     const resultModelEl = document.getElementById("result-model");
     if (resultModelEl) resultModelEl.textContent = shownModel;
-    const modeNote = data.mode === "hf"
+    const modelAktif = data.mode === "onnx" || data.mode === "hf";
+    const modeNote = modelAktif
       ? `Model ${shownModel} aktif`
       : "Mode demo: bobot model belum tersedia di server";
     resultEl.innerHTML = `
@@ -244,7 +245,7 @@
       </div>
       ${data.keywords && data.keywords.length ? `<div class="terms">${data.keywords.slice(0, 8).map(t => `<span class="term pos">+ ${t}</span>`).join("")}</div>` : ""}
       <div class="terms" style="margin-top:10px">
-        <span class="tag ${data.mode === "hf" ? "teal" : "amber"}">${data.mode === "hf" ? "Model aktif" : "Demo UI"}</span>
+        <span class="tag ${modelAktif ? "teal" : "amber"}">${modelAktif ? "Model aktif" : "Demo UI"}</span>
         <span class="tag blue">${data.latency_ms} ms</span>
       </div>
       <div class="hint" style="margin-top:8px">${modeNote}</div>`;
@@ -290,7 +291,7 @@
     try {
       const r = await fetch(API_BASE + "/health");
       const d = await r.json();
-      el.textContent = d.mode === "hf" ? "Model NLP aktif" : "Mode demo (model offline)";
+      el.textContent = (d.mode === "onnx" || d.mode === "hf") ? "Model NLP aktif" : "Mode demo (model offline)";
     } catch (_) { el.textContent = "Server tidak terhubung"; }
   })();
 })();
